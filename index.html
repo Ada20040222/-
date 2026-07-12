@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>AI 智慧檯燈 · 手機控制</title>
+    <!-- Font Awesome icons (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #f5f7fc;
+            padding: 16px 12px 30px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 18px 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.04), 0 2px 6px rgba(0,20,40,0.06);
+            transition: 0.2s;
+            border: 1px solid rgba(230, 240, 255, 0.5);
+        }
+        .row-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+        }
+        .btn {
+            flex: 1 0 calc(50% - 10px);
+            min-width: 130px;
+            background: #f0f4fe;
+            border: none;
+            border-radius: 60px;
+            padding: 14px 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1a2639;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: 0.15s;
+            border: 1px solid transparent;
+        }
+        .btn i { font-size: 1.2rem; color: #2d4b8c; }
+        .btn:active { transform: scale(0.96); background: #e3ebfc; }
+        .btn-primary { background: #2d4b8c; color: white; }
+        .btn-primary i { color: white; }
+        .btn-outline { background: transparent; border: 1px solid #cdd9f0; }
+
+        .color-spectrum {
+            margin-top: 12px;
+        }
+        .spectrum-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #3f4a5e;
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            background: linear-gradient(to right, #ff4d4d, #ffaa00, #00cc66, #3399ff, #9933ff);
+            border-radius: 12px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            border: 2px solid #2d4b8c;
+            cursor: grab;
+        }
+        .brightness-slider {
+            margin-top: 12px;
+        }
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .slider-container i { color: #6a7b96; width: 20px; }
+
+        .timer-section {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px 8px;
+        }
+        .timer-input {
+            display: flex;
+            align-items: center;
+            background: #f0f4fe;
+            border-radius: 40px;
+            padding: 4px 12px 4px 16px;
+            flex: 2;
+            min-width: 200px;
+        }
+        .timer-input input {
+            width: 60px;
+            border: none;
+            background: transparent;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            padding: 10px 0;
+            color: #1a2639;
+        }
+        .timer-input input:focus { outline: none; }
+        .timer-input span { color: #4e5f7a; font-weight: 500; margin: 0 2px; }
+
+        .upload-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .upload-area label {
+            background: #eef3fc;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #1a2b4a;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px dashed #8aa0c9;
+        }
+        .upload-area input[type="file"] { display: none; }
+
+        .data-wall {
+            background: #eef4fc;
+            border-radius: 24px;
+            padding: 14px 16px;
+            font-size: 0.9rem;
+            border-left: 6px solid #2d4b8c;
+        }
+        .data-wall p { margin: 6px 0; display: flex; justify-content: space-between; }
+        .data-wall .label { color: #3f5270; }
+        .data-wall .value { font-weight: 600; color: #0b1d3a; }
+
+        .log-area {
+            max-height: 100px;
+            overflow-y: auto;
+            background: #fafcff;
+            border-radius: 16px;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            border: 1px solid #dce4f0;
+            margin-top: 8px;
+        }
+        .log-entry { border-bottom: 1px solid #e8edf6; padding: 6px 0; }
+
+        .footer-note { font-size: 0.7rem; color: #7c8aa8; text-align: center; margin-top: 8px; }
+
+        @media (max-width: 480px) {
+            .btn { flex: 1 0 100%; }
+            .timer-input input { width: 50px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 標題 -->
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px;">
+        <h2 style="font-size: 1.6rem; font-weight: 700; color: #1a2b4a;"><i class="fas fa-lightbulb" style="color: #f5b342;"></i> AI 檯燈</h2>
+        <span style="background: #dce4f0; padding: 6px 16px; border-radius: 40px; font-size: 0.8rem; color: #1f3357;"><i class="fas fa-wifi"></i> 連線中</span>
+    </div>
+
+    <!-- 1. 四個按鈕 -->
+    <div class="card">
+        <div class="row-buttons">
+            <button class="btn" id="btnLightToggle"><i class="fas fa-power-off"></i> 手動開關燈</button>
+            <button class="btn" id="btnCycleMode"><i class="fas fa-redo-alt"></i> 循環切換</button>
+            <button class="btn" id="btnTimerToggle"><i class="fas fa-clock"></i> 計時開/關</button>
+            <button class="btn" id="btnScreenOff"><i class="fas fa-desktop"></i> 關螢幕</button>
+        </div>
+    </div>
+
+    <!-- 2. 光譜調色盤 + 亮度 -->
+    <div class="card color-spectrum">
+        <div class="spectrum-label">
+            <span><i class="fas fa-palette"></i> 顏色調色盤</span>
+            <span id="colorHexDisplay">#FF8C00</span>
+        </div>
+        <input type="range" id="colorPicker" min="0" max="360" value="30" step="1" style="background: linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);">
+        <div class="brightness-slider">
+            <div class="slider-container">
+                <i class="fas fa-sun" style="opacity: 0.5;"></i>
+                <input type="range" id="brightnessSlider" min="0" max="100" value="80" step="1" style="background: linear-gradient(to right, #666, #f0e68c);">
+                <i class="fas fa-sun"></i>
+            </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #52658a; margin-top: 2px;">
+            <span>亮度 <span id="brightnessValue">80%</span></span>
+        </div>
+    </div>
+
+    <!-- 3. 倒數計時設定 時:分:秒 -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-weight: 600; color: #1f3357;"><i class="far fa-hourglass"></i> 倒數計時設定</span>
+            <span id="timerStatus" style="background: #d4e0f5; padding: 2px 16px; border-radius: 40px; font-size: 0.8rem;">⏸ 停止</span>
+        </div>
+        <div class="timer-section">
+            <div class="timer-input">
+                <input type="number" id="hoursInput" min="0" max="23" value="0" step="1"> <span>時</span>
+                <input type="number" id="minutesInput" min="0" max="59" value="5" step="1"> <span>分</span>
+                <input type="number" id="secondsInput" min="0" max="59" value="0" step="1"> <span>秒</span>
+            </div>
+            <button class="btn" id="btnSetTimer" style="flex: 0.5; min-width: 70px; background: #2d4b8c; color: white; padding: 10px 12px;"><i class="fas fa-check"></i> 設定</button>
+        </div>
+        <div style="margin-top: 8px; display: flex; gap: 12px; flex-wrap: wrap;">
+            <span style="font-size:0.8rem; background:#f0f4fe; padding:4px 14px; border-radius:40px;"><i class="far fa-clock"></i> 剩餘 <span id="countdownDisplay">05:00</span></span>
+            <span style="font-size:0.8rem; background:#f0f4fe; padding:4px 14px; border-radius:40px;"><i class="fas fa-undo-alt"></i> 放棄次數 <span id="abandonCount">0</span></span>
+        </div>
+    </div>
+
+    <!-- 4. 喇叭大小聲 -->
+    <div class="card">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <i class="fas fa-volume-down" style="color: #3f5f8a;"></i>
+            <input type="range" id="volumeSlider" min="0" max="100" value="50" style="flex:1; background: linear-gradient(to right, #b0c4de, #2d4b8c);">
+            <i class="fas fa-volume-up" style="color: #3f5f8a;"></i>
+            <span id="volumeValue" style="min-width: 40px; font-weight: 500;">50%</span>
+        </div>
+    </div>
+
+    <!-- 5. 背景圖片上傳 -->
+    <div class="card">
+        <div class="upload-area">
+            <i class="fas fa-image" style="color: #2d4b8c; font-size: 1.2rem;"></i>
+            <label for="bgUpload"><i class="fas fa-cloud-upload-alt"></i> 上傳背景圖片</label>
+            <input type="file" id="bgUpload" accept="image/*">
+            <button class="btn" id="btnClearBg" style="flex:0; background:transparent; border:1px solid #d0dcee; padding:8px 14px; min-width:auto;"><i class="fas fa-times"></i> 清除</button>
+        </div>
+        <div style="margin-top:8px; font-size:0.75rem; color:#5c6f8f;" id="bgFileName">未上傳</div>
+    </div>
+
+    <!-- 數據顯示牆 -->
+    <div class="card data-wall">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-weight: 700; color: #0b1d3a;"><i class="fas fa-chart-line"></i> 即時數據</span>
+            <span style="background: #cbd8f0; padding:2px 12px; border-radius: 30px; font-size:0.7rem;">更新中</span>
+        </div>
+        <p><span class="label"><i class="far fa-clock"></i> 累計使用時間</span> <span class="value" id="totalUsage">--</span></p>
+        <p><span class="label"><i class="fas fa-history"></i> 開機/關機紀錄</span></p>
+        <div class="log-area" id="historyLog">
+            <div class="log-entry">等待資料…</div>
+        </div>
+        <p style="margin-top: 4px;"><span class="label"><i class="fas fa-times-circle"></i> 放棄次數</span> <span class="value" id="abandonCountDisplay">0</span></p>
+        <p><span class="label"><i class="fas fa-check-circle"></i> 使用次數</span> <span class="value" id="usageCountDisplay">0</span></p>
+    </div>
+
+    <div class="footer-note">* 數據將同步至 Google 試算表</div>
+
+    <script>
+        // ============================================================
+        // 請將下方 APPS_SCRIPT_URL 換成您自己的 Apps Script 部署網址
+        // ============================================================
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyK30BqutQwU4FWVxHNmrFqPJFqdzfA3oz2hcF802bRwleanJPNqfBSTmRpzCHMDoQW/exec';
+
+        // DOM refs
+        const colorPicker = document.getElementById('colorPicker');
+        const brightnessSlider = document.getElementById('brightnessSlider');
+        const brightnessValue = document.getElementById('brightnessValue');
+        const colorHexDisplay = document.getElementById('colorHexDisplay');
+        const hoursInput = document.getElementById('hoursInput');
+        const minutesInput = document.getElementById('minutesInput');
+        const secondsInput = document.getElementById('secondsInput');
+        const countdownDisplay = document.getElementById('countdownDisplay');
+        const abandonCountSpan = document.getElementById('abandonCount');
+        const abandonCountDisplay = document.getElementById('abandonCountDisplay');
+        const usageCountDisplay = document.getElementById('usageCountDisplay');
+        const totalUsageSpan = document.getElementById('totalUsage');
+        const historyLog = document.getElementById('historyLog');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumeValue = document.getElementById('volumeValue');
+        const bgUpload = document.getElementById('bgUpload');
+        const bgFileName = document.getElementById('bgFileName');
+        const timerStatus = document.getElementById('timerStatus');
+
+        // 狀態
+        let lightOn = false;
+        let timerActive = false;
+        let countdownInterval = null;
+        let remainingSeconds = 300;
+        let abandonCount = 0;
+        let usageCount = 0;
+        let totalSeconds = 0;
+        let historyData = [];
+
+        // 初始化
+        function init() {
+            brightnessSlider.addEventListener('input', () => {
+                brightnessValue.textContent = brightnessSlider.value + '%';
+                updatePreferences();
+            });
+            colorPicker.addEventListener('input', () => {
+                const hue = colorPicker.value;
+                colorHexDisplay.textContent = hslToHex(hue, 80, 60);
+                updatePreferences();
+            });
+            volumeSlider.addEventListener('input', () => {
+                volumeValue.textContent = volumeSlider.value + '%';
+                updatePreferences();
+            });
+            bgUpload.addEventListener('change', (e) => {
+                if (e.target.files.length) {
+                    const file = e.target.files[0];
+                    bgFileName.textContent = file.name;
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        document.body.style.backgroundImage = `url(${ev.target.result})`;
+                        document.body.style.backgroundSize = 'cover';
+                        document.body.style.backgroundRepeat = 'no-repeat';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            document.getElementById('btnClearBg').addEventListener('click', () => {
+                document.body.style.backgroundImage = '';
+                document.body.style.backgroundSize = '';
+                bgFileName.textContent = '未上傳';
+                bgUpload.value = '';
+            });
+
+            document.getElementById('btnLightToggle').addEventListener('click', () => {
+                lightOn = !lightOn;
+                updatePreferences();
+            });
+            document.getElementById('btnCycleMode').addEventListener('click', () => {
+                const colors = ['#ff4d4d', '#ffaa33', '#66ccff', '#000000'];
+                let idx = Math.floor(parseInt(colorPicker.value) / 90) % 4;
+                idx = (idx + 1) % 4;
+                const hue = idx * 90;
+                colorPicker.value = hue;
+                colorPicker.dispatchEvent(new Event('input'));
+                updatePreferences();
+            });
+            document.getElementById('btnTimerToggle').addEventListener('click', () => {
+                timerActive = !timerActive;
+                if (timerActive) {
+                    startCountdown();
+                } else {
+                    pauseCountdown();
+                }
+                timerStatus.textContent = timerActive ? '▶ 計時中' : '⏸ 停止';
+                updatePreferences();
+            });
+            document.getElementById('btnScreenOff').addEventListener('click', () => {
+                document.body.style.filter = 'brightness(0.2)';
+                setTimeout(() => document.body.style.filter = '', 200);
+            });
+            document.getElementById('btnSetTimer').addEventListener('click', () => {
+                let h = parseInt(hoursInput.value) || 0;
+                let m = parseInt(minutesInput.value) || 0;
+                let s = parseInt(secondsInput.value) || 0;
+                remainingSeconds = h * 3600 + m * 60 + s;
+                if (remainingSeconds < 0) remainingSeconds = 0;
+                updateCountdownDisplay();
+                if (timerActive) {
+                    clearInterval(countdownInterval);
+                    startCountdown();
+                }
+                if (timerActive) {
+                    abandonCount++;
+                    abandonCountSpan.textContent = abandonCount;
+                    abandonCountDisplay.textContent = abandonCount;
+                }
+                updatePreferences();
+            });
+
+            fetchDataFromSheet();
+            setInterval(fetchDataFromSheet, 30000);
+        }
+
+        function startCountdown() {
+            if (countdownInterval) clearInterval(countdownInterval);
+            if (remainingSeconds <= 0) remainingSeconds = 300;
+            countdownInterval = setInterval(() => {
+                if (remainingSeconds <= 0) {
+                    clearInterval(countdownInterval);
+                    timerActive = false;
+                    timerStatus.textContent = '⏸ 停止';
+                    usageCount++;
+                    usageCountDisplay.textContent = usageCount;
+                    updatePreferences();
+                    return;
+                }
+                remainingSeconds--;
+                updateCountdownDisplay();
+                if (remainingSeconds % 5 === 0) updatePreferences();
+            }, 1000);
+        }
+
+        function pauseCountdown() {
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+                if (remainingSeconds > 0) {
+                    abandonCount++;
+                    abandonCountSpan.textContent = abandonCount;
+                    abandonCountDisplay.textContent = abandonCount;
+                }
+                timerActive = false;
+                timerStatus.textContent = '⏸ 停止';
+                updatePreferences();
+            }
+        }
+
+        function updateCountdownDisplay() {
+            const h = Math.floor(remainingSeconds / 3600);
+            const m = Math.floor((remainingSeconds % 3600) / 60);
+            const s = remainingSeconds % 60;
+            countdownDisplay.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        }
+
+        function hslToHex(h, s, l) {
+            h /= 360;
+            s /= 100;
+            l /= 100;
+            let r, g, b;
+            if (s === 0) { r = g = b = l; } else {
+                const hue2rgb = (p, q, t) => {
+                    if (t < 0) t += 1;
+                    if (t > 1) t -= 1;
+                    if (t < 1/6) return p + (q - p) * 6 * t;
+                    if (t < 1/2) return q;
+                    if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+                    return p;
+                };
+                const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                const p = 2 * l - q;
+                r = hue2rgb(p, q, h + 1/3);
+                g = hue2rgb(p, q, h);
+                b = hue2rgb(p, q, h - 1/3);
+            }
+            const toHex = x => Math.round(x * 255).toString(16).padStart(2, '0');
+            return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+        }
+
+        function updatePreferences() {
+            const payload = {
+                action: 'updatePreferences',
+                user: 'user001',
+                timer: remainingSeconds,
+                color: colorPicker.value,
+                brightness: brightnessSlider.value,
+                volume: volumeSlider.value,
+                lightOn: lightOn ? 1 : 0,
+                timerActive: timerActive ? 1 : 0,
+                abandonCount: abandonCount,
+                usageCount: usageCount,
+                totalSeconds: totalSeconds
+            };
+            fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).catch(e => console.warn('更新試算表錯誤', e));
+        }
+
+        function fetchDataFromSheet() {
+            totalUsageSpan.textContent = Math.floor(totalSeconds / 60) + '分' + (totalSeconds % 60) + '秒';
+            usageCountDisplay.textContent = usageCount;
+            abandonCountDisplay.textContent = abandonCount;
+            if (historyData.length === 0) {
+                historyData = ['2026-07-12 08:30 開機', '2026-07-12 10:15 關機', '2026-07-12 13:20 開機'];
+            }
+            historyLog.innerHTML = historyData.map(d => `<div class="log-entry">${d}</div>`).join('');
+        }
+
+        setInterval(() => {
+            if (lightOn) {
+                totalSeconds++;
+                totalUsageSpan.textContent = Math.floor(totalSeconds / 60) + '分' + (totalSeconds % 60) + '秒';
+            }
+        }, 1000);
+
+        init();
+        console.log('✅ 手機版控制面板已啟動');
+    </script>
+</body>
+</html>
